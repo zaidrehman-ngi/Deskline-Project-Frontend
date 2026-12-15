@@ -16,10 +16,6 @@ type TicketsTableProps = {
 };
 
 export default function TicketsTable({ tickets }: TicketsTableProps) {
-  if (tickets.length === 0) {
-    return <p className="text-gray-500">No tickets yet.</p>;
-  }
-
   return (
     <div className="overflow-x-auto rounded border bg-white">
       <table className="w-full text-left text-sm">

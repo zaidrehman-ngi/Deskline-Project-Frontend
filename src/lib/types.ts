@@ -7,6 +7,11 @@ export type UserSummary = {
   email: string;
 };
 
+export type Category = {
+  id: string;
+  name: string;
+};
+
 export type Ticket = {
   id: string;
   title: string;
@@ -19,6 +24,27 @@ export type Ticket = {
   requester: UserSummary;
   assignee: UserSummary | null;
 };
+
+export type TicketSortField =
+  | "createdAt"
+  | "updatedAt"
+  | "priority"
+  | "status"
+  | "title";
+
+export type SortOrder = "asc" | "desc";
+
+export type TicketFilters = {
+  status?: TicketStatus;
+  priority?: TicketPriority;
+  categoryId?: string;
+  search?: string;
+  sortBy?: TicketSortField;
+  order?: SortOrder;
+  page?: number;
+};
+
+export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type Paginated<T> = {
   data: T[];
