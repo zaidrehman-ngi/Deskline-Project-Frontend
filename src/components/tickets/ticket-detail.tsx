@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getTicket } from "@/services/tickets.service";
 import { formatDate } from "@/utils/format-date";
 import { formatLabel } from "@/utils/format-label";
+import CloseTicketButton from "./close-ticket-button";
 import TicketControls from "./ticket-controls";
 
 type TicketDetailProps = {
@@ -16,6 +17,10 @@ export default async function TicketDetail({ params }: TicketDetailProps) {
   const ticket = await getTicket(id);
   const user = getCurrentUser();
   const canManage = user?.role === "AGENT" || user?.role === "ADMIN";
+  const canClose =
+    user?.role === "REQUESTER" &&
+    ticket.requester.id === user.id &&
+    ticket.status !== "CLOSED";
 
   const details = [
     { label: "Status", value: formatLabel(ticket.status) },
@@ -47,6 +52,8 @@ export default async function TicketDetail({ params }: TicketDetailProps) {
           currentUserId={user.id}
         />
       )}
+
+      {canClose && <CloseTicketButton ticketId={ticket.id} />}
 
       <section className="rounded border bg-white p-4">
         <h2 className="mb-2 font-semibold">Description</h2>
