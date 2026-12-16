@@ -36,6 +36,17 @@ export type Ticket = {
   assignee: UserSummary | null;
 };
 
+export type Comment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: {
+    id: string;
+    name: string;
+    role: Role;
+  };
+};
+
 export type TicketSortField =
   | "createdAt"
   | "updatedAt"

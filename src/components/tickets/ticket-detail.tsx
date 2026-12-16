@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import TicketComments from "@/components/comments/ticket-comments";
+import Loader from "@/components/ui/loader";
 import { getTicket } from "@/services/tickets.service";
 import { formatDate } from "@/utils/format-date";
 import { formatLabel } from "@/utils/format-label";
@@ -39,6 +42,10 @@ export default async function TicketDetail({ params }: TicketDetailProps) {
           {ticket.description}
         </p>
       </section>
+
+      <Suspense fallback={<Loader text="Loading comments..." />}>
+        <TicketComments ticketId={ticket.id} />
+      </Suspense>
     </article>
   );
 }
