@@ -1,5 +1,16 @@
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 export type TicketPriority = "LOW" | "MEDIUM" | "HIGH";
+export type Role = "REQUESTER" | "AGENT" | "ADMIN";
+
+export type CurrentUser = {
+  id: string;
+  role: Role;
+};
+
+export type Agent = {
+  id: string;
+  name: string;
+};
 
 export type UserSummary = {
   id: string;
@@ -25,6 +36,23 @@ export type Ticket = {
   assignee: UserSummary | null;
 };
 
+export type TicketUpdate = {
+  status?: TicketStatus;
+  priority?: TicketPriority;
+  assigneeId?: string | null;
+};
+
+export type Comment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: {
+    id: string;
+    name: string;
+    role: Role;
+  };
+};
+
 export type TicketSortField =
   | "createdAt"
   | "updatedAt"
@@ -38,6 +66,7 @@ export type TicketFilters = {
   status?: TicketStatus;
   priority?: TicketPriority;
   categoryId?: string;
+  assigneeId?: string;
   search?: string;
   sortBy?: TicketSortField;
   order?: SortOrder;

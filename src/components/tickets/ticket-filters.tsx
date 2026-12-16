@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import type {
+  Agent,
   Category,
   SortOrder,
   TicketFilters as Filters,
@@ -26,6 +27,7 @@ const SORT_OPTIONS = [
 
 type TicketFiltersProps = {
   categories: Category[];
+  agents?: Agent[];
   filters: Filters;
 };
 
@@ -33,6 +35,7 @@ const selectClass = "rounded border bg-white px-3 py-2 text-sm";
 
 export default function TicketFilters({
   categories,
+  agents,
   filters,
 }: TicketFiltersProps) {
   const router = useRouter();
@@ -136,6 +139,24 @@ export default function TicketFilters({
           </option>
         ))}
       </select>
+
+      {agents && (
+        <select
+          aria-label="Assignee"
+          value={filters.assigneeId ?? ""}
+          onChange={(event) =>
+            applyFilters({ assigneeId: event.target.value || undefined })
+          }
+          className={selectClass}
+        >
+          <option value="">All assignees</option>
+          {agents.map((agent) => (
+            <option key={agent.id} value={agent.id}>
+              {agent.name}
+            </option>
+          ))}
+        </select>
+      )}
 
       <select
         aria-label="Sort"
