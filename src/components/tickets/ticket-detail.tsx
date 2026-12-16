@@ -1,0 +1,44 @@
+import { getTicket } from "@/services/tickets.service";
+import { formatDate } from "@/utils/format-date";
+import { formatLabel } from "@/utils/format-label";
+
+type TicketDetailProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function TicketDetail({ params }: TicketDetailProps) {
+  const { id } = await params;
+  const ticket = await getTicket(id);
+
+  const details = [
+    { label: "Status", value: formatLabel(ticket.status) },
+    { label: "Priority", value: formatLabel(ticket.priority) },
+    { label: "Category", value: ticket.category.name },
+    { label: "Requester", value: ticket.requester.name },
+    { label: "Assignee", value: ticket.assignee?.name ?? "Unassigned" },
+    { label: "Created", value: formatDate(ticket.createdAt) },
+    { label: "Updated", value: formatDate(ticket.updatedAt) },
+  ];
+
+  return (
+    <article className="space-y-6">
+      <h1 className="text-2xl font-semibold">{ticket.title}</h1>
+
+      <dl className="grid grid-cols-2 gap-4 rounded border bg-white p-4 text-sm sm:grid-cols-4">
+        {details.map((detail) => (
+          <div key={detail.label}>
+            <dt className="text-gray-500">{detail.label}</dt>
+            <dd className="font-medium">{detail.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="rounded border bg-white p-4">
+        <h2 className="mb-2 font-semibold">Description</h2>
+        <p className="whitespace-pre-wrap text-gray-700">
+          {ticket.description}
+        </p>
+      </section>
+    </article>
+  );
+}

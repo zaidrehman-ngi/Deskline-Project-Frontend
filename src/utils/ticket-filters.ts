@@ -60,8 +60,12 @@ export function hasActiveFilters(filters: TicketFilters) {
   );
 }
 
+export function isUuid(value: string) {
+  return UUID_PATTERN.test(value);
+}
+
 function uuidOrUndefined(value: string | undefined) {
-  return value && UUID_PATTERN.test(value) ? value : undefined;
+  return value && isUuid(value) ? value : undefined;
 }
 
 export function parseTicketFilters(params: SearchParams): TicketFilters {
