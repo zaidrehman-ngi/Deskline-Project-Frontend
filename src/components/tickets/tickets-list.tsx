@@ -1,6 +1,8 @@
+import { getCurrentUser } from "@/lib/session";
 import type { SearchParams } from "@/lib/types";
 import { getCategories } from "@/services/categories.service";
 import { getTickets } from "@/services/tickets.service";
+import { getAgents } from "@/services/users.service";
 import { parseTicketFilters } from "@/utils/ticket-filters";
 import TicketFilters from "./ticket-filters";
 import TicketsEmpty from "./tickets-empty";
@@ -13,9 +15,13 @@ type TicketsListProps = {
 
 export default async function TicketsList({ searchParams }: TicketsListProps) {
   const filters = parseTicketFilters(await searchParams);
-  const [{ data: tickets, meta }, categories] = await Promise.all([
+  const user = getCurrentUser();
+  const canFilterByAssignee = user?.role === "AGENT" || user?.role === "ADMIN";
+
+  const [{ data: tickets, meta }, categories, agents] = await Promise.all([
     getTickets(filters),
     getCategories(),
+    canFilterByAssignee ? getAgents() : undefined,
   ]);
 
   const from = (meta.page - 1) * meta.limit + 1;
@@ -26,6 +32,7 @@ export default async function TicketsList({ searchParams }: TicketsListProps) {
       <TicketFilters
         key={filters.search ?? ""}
         categories={categories}
+        agents={agents}
         filters={filters}
       />
 

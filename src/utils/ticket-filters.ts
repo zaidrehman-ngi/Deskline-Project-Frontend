@@ -52,20 +52,27 @@ export function buildTicketsUrl(filters: TicketFilters) {
 
 export function hasActiveFilters(filters: TicketFilters) {
   return Boolean(
-    filters.status || filters.priority || filters.categoryId || filters.search,
+    filters.status ||
+      filters.priority ||
+      filters.categoryId ||
+      filters.assigneeId ||
+      filters.search,
   );
 }
 
+function uuidOrUndefined(value: string | undefined) {
+  return value && UUID_PATTERN.test(value) ? value : undefined;
+}
+
 export function parseTicketFilters(params: SearchParams): TicketFilters {
-  const categoryId = first(params.categoryId);
   const search = first(params.search)?.trim().slice(0, 100);
   const page = Number(first(params.page));
 
   return {
     status: oneOf(first(params.status), TICKET_STATUSES),
     priority: oneOf(first(params.priority), TICKET_PRIORITIES),
-    categoryId:
-      categoryId && UUID_PATTERN.test(categoryId) ? categoryId : undefined,
+    categoryId: uuidOrUndefined(first(params.categoryId)),
+    assigneeId: uuidOrUndefined(first(params.assigneeId)),
     search: search || undefined,
     sortBy: oneOf(first(params.sortBy), TICKET_SORT_FIELDS),
     order: oneOf(first(params.order), SORT_ORDERS),

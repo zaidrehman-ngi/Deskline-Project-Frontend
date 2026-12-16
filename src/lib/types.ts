@@ -1,5 +1,16 @@
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 export type TicketPriority = "LOW" | "MEDIUM" | "HIGH";
+export type Role = "REQUESTER" | "AGENT" | "ADMIN";
+
+export type CurrentUser = {
+  id: string;
+  role: Role;
+};
+
+export type Agent = {
+  id: string;
+  name: string;
+};
 
 export type UserSummary = {
   id: string;
@@ -38,6 +49,7 @@ export type TicketFilters = {
   status?: TicketStatus;
   priority?: TicketPriority;
   categoryId?: string;
+  assigneeId?: string;
   search?: string;
   sortBy?: TicketSortField;
   order?: SortOrder;
