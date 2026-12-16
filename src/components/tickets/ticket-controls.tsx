@@ -29,6 +29,11 @@ export default function TicketControls({
   const [isPending, startTransition] = useTransition();
 
   const assignedToMe = ticket.assignee?.id === currentUserId;
+  const assigneeLabel = assignedToMe
+    ? "Assigned to you"
+    : ticket.assignee
+      ? `Assigned to ${ticket.assignee.name}`
+      : "Unassigned";
 
   function save(changes: TicketUpdate) {
     setError(undefined);
@@ -95,25 +100,28 @@ export default function TicketControls({
 
         <div className="space-y-1 text-sm">
           <span className="block text-gray-500">Assignee</span>
-          {assignedToMe ? (
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => save({ assigneeId: null })}
-              className="rounded border bg-white px-3 py-2 hover:bg-gray-100 disabled:opacity-50"
-            >
-              Unassign
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => save({ assigneeId: currentUserId })}
-              className="rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
-              Assign to me
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            <span className="font-medium">{assigneeLabel}</span>
+            {assignedToMe ? (
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => save({ assigneeId: null })}
+                className="rounded border bg-white px-3 py-2 hover:bg-gray-100 disabled:opacity-50"
+              >
+                Unassign
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => save({ assigneeId: currentUserId })}
+                className="rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {ticket.assignee ? "Take over" : "Assign to me"}
+              </button>
+            )}
+          </div>
         </div>
 
         {isPending && <span className="text-sm text-gray-500">Saving...</span>}
