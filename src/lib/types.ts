@@ -36,6 +36,12 @@ export type Ticket = {
   assignee: UserSummary | null;
 };
 
+export type TicketUpdate = {
+  status?: TicketStatus;
+  priority?: TicketPriority;
+  assigneeId?: string | null;
+};
+
 export type Comment = {
   id: string;
   body: string;

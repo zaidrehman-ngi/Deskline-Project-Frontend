@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import TicketComments from "@/components/comments/ticket-comments";
 import Loader from "@/components/ui/loader";
+import { getCurrentUser } from "@/lib/session";
 import { getTicket } from "@/services/tickets.service";
 import { formatDate } from "@/utils/format-date";
 import { formatLabel } from "@/utils/format-label";
+import TicketControls from "./ticket-controls";
 
 type TicketDetailProps = {
   params: Promise<{ id: string }>;
@@ -12,6 +14,8 @@ type TicketDetailProps = {
 export default async function TicketDetail({ params }: TicketDetailProps) {
   const { id } = await params;
   const ticket = await getTicket(id);
+  const user = getCurrentUser();
+  const canManage = user?.role === "AGENT" || user?.role === "ADMIN";
 
   const details = [
     { label: "Status", value: formatLabel(ticket.status) },
@@ -35,6 +39,14 @@ export default async function TicketDetail({ params }: TicketDetailProps) {
           </div>
         ))}
       </dl>
+
+      {user && canManage && (
+        <TicketControls
+          key={ticket.updatedAt}
+          ticket={ticket}
+          currentUserId={user.id}
+        />
+      )}
 
       <section className="rounded border bg-white p-4">
         <h2 className="mb-2 font-semibold">Description</h2>
