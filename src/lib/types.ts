@@ -44,6 +44,9 @@ export type TicketInput = {
 };
 
 export type TicketUpdate = {
+  title?: string;
+  description?: string;
+  categoryId?: string;
   status?: TicketStatus;
   priority?: TicketPriority;
   assigneeId?: string | null;

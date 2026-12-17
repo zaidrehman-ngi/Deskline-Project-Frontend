@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api-client";
+import { getCurrentUser } from "@/lib/session";
 import type { TicketInput, TicketPriority, TicketUpdate } from "@/lib/types";
 import { createTicket, updateTicket } from "@/services/tickets.service";
 import { splitFieldErrors, type FieldErrors } from "@/utils/field-errors";
@@ -65,6 +66,27 @@ export async function submitNewTicket(
   try {
     const ticket = await createTicket(values);
     ticketId = ticket.id;
+  } catch (error) {
+    return toFormState(error, values);
+  }
+
+  redirect(`/tickets/${ticketId}`);
+}
+
+export async function submitTicketEdit(
+  ticketId: string,
+  _previous: TicketFormState,
+  formData: FormData,
+): Promise<TicketFormState> {
+  const values = readTicketForm(formData);
+  const { priority, ...rest } = values;
+  const canChangePriority = getCurrentUser()?.role !== "REQUESTER";
+
+  try {
+    await updateTicket(
+      ticketId,
+      canChangePriority ? { ...rest, priority } : rest,
+    );
   } catch (error) {
     return toFormState(error, values);
   }

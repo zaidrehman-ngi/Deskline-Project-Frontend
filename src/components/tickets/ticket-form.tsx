@@ -16,6 +16,7 @@ type TicketFormProps = {
   initialValues: TicketInput;
   submitLabel: string;
   cancelHref: string;
+  showPriority?: boolean;
 };
 
 const inputClass = "w-full rounded border bg-white px-3 py-2 text-sm";
@@ -26,6 +27,7 @@ export default function TicketForm({
   initialValues,
   submitLabel,
   cancelHref,
+  showPriority = true,
 }: TicketFormProps) {
   const [state, formAction, isPending] = useActionState(action, {
     values: initialValues,
@@ -122,26 +124,31 @@ export default function TicketForm({
           {errorFor("categoryId")}
         </div>
 
-        <div>
-          <label htmlFor="priority" className="mb-1 block text-sm font-medium">
-            Priority
-          </label>
-          <select
-            id="priority"
-            name="priority"
-            defaultValue={values.priority}
-            aria-invalid={Boolean(state.fieldErrors?.priority)}
-            aria-describedby={describedBy("priority")}
-            className={inputClass}
-          >
-            {TICKET_PRIORITIES.map((priority) => (
-              <option key={priority} value={priority}>
-                {formatLabel(priority)}
-              </option>
-            ))}
-          </select>
-          {errorFor("priority")}
-        </div>
+        {showPriority && (
+          <div>
+            <label
+              htmlFor="priority"
+              className="mb-1 block text-sm font-medium"
+            >
+              Priority
+            </label>
+            <select
+              id="priority"
+              name="priority"
+              defaultValue={values.priority}
+              aria-invalid={Boolean(state.fieldErrors?.priority)}
+              aria-describedby={describedBy("priority")}
+              className={inputClass}
+            >
+              {TICKET_PRIORITIES.map((priority) => (
+                <option key={priority} value={priority}>
+                  {formatLabel(priority)}
+                </option>
+              ))}
+            </select>
+            {errorFor("priority")}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-3">

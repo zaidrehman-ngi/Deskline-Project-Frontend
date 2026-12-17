@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import TicketComments from "@/components/comments/ticket-comments";
 import Loader from "@/components/ui/loader";
@@ -35,7 +36,15 @@ export default async function TicketDetail({ params }: TicketDetailProps) {
 
   return (
     <article className="space-y-6">
-      <h1 className="text-2xl font-semibold">{ticket.title}</h1>
+      <div className="flex items-start justify-between gap-4">
+        <h1 className="text-2xl font-semibold">{ticket.title}</h1>
+        <Link
+          href={`/tickets/${ticket.id}/edit`}
+          className="shrink-0 rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
+        >
+          Edit
+        </Link>
+      </div>
 
       <dl className="grid grid-cols-2 gap-4 rounded border bg-white p-4 text-sm sm:grid-cols-4">
         {details.map((detail) => (
