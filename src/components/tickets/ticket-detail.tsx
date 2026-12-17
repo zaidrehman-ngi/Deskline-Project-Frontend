@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import TicketComments from "@/components/comments/ticket-comments";
 import Loader from "@/components/ui/loader";
+import SectionErrorBoundary from "@/components/ui/section-error-boundary";
 import { getCurrentUser } from "@/lib/session";
 import { getTicket } from "@/services/tickets.service";
 import { formatDate } from "@/utils/format-date";
@@ -62,9 +63,11 @@ export default async function TicketDetail({ params }: TicketDetailProps) {
         </p>
       </section>
 
-      <Suspense fallback={<Loader text="Loading comments..." />}>
-        <TicketComments ticketId={ticket.id} />
-      </Suspense>
+      <SectionErrorBoundary message="Comments could not be loaded. Please try again.">
+        <Suspense fallback={<Loader text="Loading comments..." />}>
+          <TicketComments ticketId={ticket.id} />
+        </Suspense>
+      </SectionErrorBoundary>
     </article>
   );
 }
