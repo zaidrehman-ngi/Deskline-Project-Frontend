@@ -4,6 +4,7 @@ import type {
   Paginated,
   Ticket,
   TicketFilters,
+  TicketInput,
   TicketUpdate,
 } from "@/lib/types";
 import { isUuid } from "@/utils/ticket-filters";
@@ -29,6 +30,11 @@ export async function getTicket(id: string) {
     }
     throw error;
   }
+}
+
+export async function createTicket(input: TicketInput) {
+  const { data } = await apiClient.post<Ticket>("/tickets", input);
+  return data;
 }
 
 export async function updateTicket(id: string, changes: TicketUpdate) {

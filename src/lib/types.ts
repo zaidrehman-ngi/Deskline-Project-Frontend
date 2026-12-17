@@ -36,7 +36,17 @@ export type Ticket = {
   assignee: UserSummary | null;
 };
 
+export type TicketInput = {
+  title: string;
+  description: string;
+  categoryId: string;
+  priority: TicketPriority;
+};
+
 export type TicketUpdate = {
+  title?: string;
+  description?: string;
+  categoryId?: string;
   status?: TicketStatus;
   priority?: TicketPriority;
   assigneeId?: string | null;

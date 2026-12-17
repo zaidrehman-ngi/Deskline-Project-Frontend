@@ -4,9 +4,9 @@ import axios from "axios";
 export class ApiError extends Error {
   constructor(
     public status: number,
-    message: string,
+    public messages: string[],
   ) {
-    super(message);
+    super(messages.join(", "));
   }
 }
 
@@ -30,9 +30,7 @@ apiClient.interceptors.response.use(
       const message = error.response.data?.message;
       throw new ApiError(
         error.response.status,
-        Array.isArray(message)
-          ? message.join(", ")
-          : (message ?? error.message),
+        Array.isArray(message) ? message : [message ?? error.message],
       );
     }
     throw error;
