@@ -6,25 +6,27 @@ Where each page gets its data, and whether it renders on the server or in the br
 
 - Pages and components are Server Components by default. A component becomes a Client Component only when it needs the browser: clicks, typing, `useState`, or `useEffect`.
 - All backend calls go through a service in `src/services/`, which uses the axios client in `src/lib/api-client.ts`. Pages and components never call the backend URL themselves.
-- `api-client.ts` is marked `server-only`. `API_URL` and `API_TOKEN` have no `NEXT_PUBLIC_` prefix, so they never reach the browser.
+- `api-client.ts` is marked `server-only`. `API_URL` has no `NEXT_PUBLIC_` prefix, so it never reaches the browser. The user's token is read from an httpOnly cookie on the server, so browser JavaScript never sees it either.
 - Because the backend is called from the Next.js server and not from the browser, the backend does not need CORS for now.
 - `cacheComponents` is on. Any component that awaits backend data sits inside a `<Suspense>` boundary, so the rest of the page shows straight away and the data streams in.
 - Ticket data changes often, so it is not cached. Every request gets fresh data.
 - `src/app/loading.tsx` is the app-wide fallback. `Suspense` boundaries inside a page use the same `Loader` component.
 - Writes go through Server Actions in `src/actions/`. A Client Component calls the action, the action runs on the server and calls a service, so the token stays on the server for writes too. After a successful write the action calls `refresh()`, and the server renders the page again with fresh data.
-- `getCurrentUser()` in `src/lib/session.ts` reads the user id and role from the token payload. It is only used to decide what to show, such as hiding agent controls from requesters. The backend guards still decide what is allowed.
+- `getCurrentUser()` in `src/lib/session.ts` reads the user id and role from the token in the cookie. It is only used to decide what to show, such as hiding agent controls from requesters. The backend guards still decide what is allowed.
 
 ## Pages
 
 | Route | Renders | Data | Why |
 |---|---|---|---|
 | `/` | Server, static | None | Welcome text and a link. Nothing changes per request, so it is prerendered at build time. |
+| `/login` | Server, static shell. The form runs in the browser. | None until submit. `submitLogin` calls `login()` on the server. | The page has no data. The form is a Client Component because it shows pending state and errors. |
+| `/register` | Server, static shell. The form runs in the browser. | None until submit. `submitRegister` calls `register()` and then `login()` on the server. | Same as login. Field errors from the backend show under the right input. |
 | `/tickets` | Server. Static shell, ticket list streamed in. Only the filter bar runs in the browser. | `TicketsList` awaits `searchParams`, then calls `getTickets(filters)`, `getCategories()` and, for agents and admins, `getAgents()` in parallel, inside `<Suspense>` | The list is read-only, so it needs no browser code. Fetching on the server keeps the token off the browser and sends the page with the data already in it. |
 | `/tickets/[id]` | Server. Static shell with the back link, ticket streamed in, comments streamed in after it. The comment form, the agent controls and the close button run in the browser. | `TicketDetail` awaits `params` and calls `getTicket(id)` inside `<Suspense>`. `TicketComments` calls `getComments(id)` inside its own `<Suspense>`. | Reading the ticket and comments needs no browser code. Only the parts the user types into or clicks are Client Components. |
 | `/tickets/new` | Server. Static shell with the heading, form streamed in. The form runs in the browser. | `NewTicketForm` calls `getCategories()` inside `<Suspense>` | The category list comes from the server. The form is a Client Component because it shows pending state and field errors. |
 | `/tickets/[id]/edit` | Server. Static shell with the heading, form streamed in. The form runs in the browser. | `EditTicketForm` awaits `params`, then calls `getTicket(id)` and `getCategories()` in parallel, inside `<Suspense>` | The saved values and categories come from the server and fill the same form used for creating. |
 
-The header in `src/app/layout.tsx` is a Server Component. It only holds links.
+The header in `src/app/layout.tsx` is a Server Component. The logo is in the static shell. `HeaderNav` reads the user from the cookie inside `<Suspense>`, because the links depend on who is logged in.
 
 ## Ticket list filters
 
@@ -62,14 +64,26 @@ The header in `src/app/layout.tsx` is a Server Component. It only holds links.
 - Error: `SectionErrorBoundary` wraps each part of a page that fetches (the ticket list, the ticket detail, the comments, and both forms). If one part fails, only that part shows an error with a "Try again" button, and the rest of the page stays. `src/app/error.tsx` catches anything else and keeps the header.
 - Not found: `notFound()` is not treated as an error, so a missing ticket still shows the not-found page.
 
-## Planned pages
+## Login and tokens
 
-These follow the same rules. The details are decided on the day each page is built.
+- The backend's login answers with a token in the JSON body. `submitLogin` saves it in the `deskline_token` cookie on the Next.js server and redirects to `/tickets`.
+- The cookie is `httpOnly`, so browser JavaScript cannot read it, and `sameSite: "lax"`, so another site cannot send a form to Deskline with it. It is `secure` in production and lasts one day, the same as the backend's `JWT_EXPIRES_IN`.
+- The browser sends the cookie to the Next.js server with every request. `getToken()` reads it there, and the axios interceptor adds it as `Authorization: Bearer <token>` on every backend call. Login and register have no token yet, so the interceptor adds no header, and the backend allows those two routes without one.
+- Register creates the account, then logs in with the same email and password, so the user lands on `/tickets` without typing them again. The backend never returns the password, so the action uses what the user typed.
+- Logout is a Server Action that deletes the cookie and redirects to `/login`.
 
-| Day | Route | Plan |
+## Protected routes and roles
+
+- `src/proxy.ts` runs before every `/tickets` page, `/login` and `/register`. With no token, or an expired one, it deletes the cookie and redirects `/tickets` pages to `/login`. With a valid token it redirects `/login` and `/register` to `/tickets`.
+- The proxy only reads the token's expiry time. It does not check the signature, so it is a convenience, not security. The backend's JWT guard checks every request.
+- The header shows "Log in" and "Register" when nobody is logged in. Requesters see "My tickets", agents and admins see "All tickets", and everyone logged in sees "New ticket", their role and "Log out".
+- Hiding something in the interface is never the only guard. These were checked against the API with each role's token, and the backend refuses all of them:
+
+| Hidden in the interface | Tried directly against the API | Answer |
 |---|---|---|
-| 10 | `/login`, `/register` | The forms are Client Components. The temporary `API_TOKEN` is replaced by the logged-in user's token, kept where the server can read it so pages can still fetch on the server. |
-
-## Temporary token
-
-Until login is built on Day 10, `API_TOKEN` in `.env` holds a token for a seeded agent account. It expires after one day (`JWT_EXPIRES_IN=1d` in the backend), so it has to be refreshed by logging in through Swagger or Postman.
+| Any page without logging in | `GET /tickets` with no token, or a fake one | 401 |
+| Assignee filter, for requesters | `GET /users/agents` as a requester | 403 |
+| Agent controls, for requesters | `PATCH` status, priority or assignee on their own ticket as a requester | 403 |
+| Other people's tickets, for requesters | `GET`, `PATCH`, or `POST` a comment on another user's ticket as a requester | 404 |
+| Delete, category and user management | `DELETE /tickets/:id`, `POST /categories`, `GET /users` as a requester or agent | 403 |
+| Assigning to someone else | `PATCH` assignee to another agent as an agent | 403 |
