@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api-client";
-import { TOKEN_COOKIE } from "@/lib/session";
+import { TOKEN_COOKIE } from "@/lib/auth-cookie";
 import { login } from "@/services/auth.service";
 
 export type LoginFormState = {

@@ -1,8 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { TOKEN_COOKIE } from "./auth-cookie";
 import type { CurrentUser, Role } from "./types";
-
-export const TOKEN_COOKIE = "deskline_token";
 
 const ROLES: Role[] = ["REQUESTER", "AGENT", "ADMIN"];
 
