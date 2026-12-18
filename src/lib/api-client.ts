@@ -1,5 +1,6 @@
 import "server-only";
 import axios from "axios";
+import { getToken } from "./session";
 
 export class ApiError extends Error {
   constructor(
@@ -15,8 +16,8 @@ const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-apiClient.interceptors.request.use((config) => {
-  const token = process.env.API_TOKEN;
+apiClient.interceptors.request.use(async (config) => {
+  const token = await getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
