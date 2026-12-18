@@ -49,3 +49,9 @@ export async function submitLogin(
 
   redirect("/tickets");
 }
+
+export async function logout() {
+  const cookieStore = await cookies();
+  cookieStore.delete(TOKEN_COOKIE);
+  redirect("/login");
+}
