@@ -12,6 +12,12 @@ export type LoginInput = {
   password: string;
 };
 
+export type RegisterInput = {
+  name: string;
+  email: string;
+  password: string;
+};
+
 export type LoginResponse = {
   accessToken: string;
   user: {

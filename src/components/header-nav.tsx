@@ -14,6 +14,9 @@ export default async function HeaderNav() {
         <Link href="/login" className={linkClass}>
           Log in
         </Link>
+        <Link href="/register" className={linkClass}>
+          Register
+        </Link>
       </div>
     );
   }

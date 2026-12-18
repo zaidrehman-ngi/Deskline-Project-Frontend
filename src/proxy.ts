@@ -9,7 +9,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  if (hasToken && pathname === "/login") {
+  if (hasToken && (pathname === "/login" || pathname === "/register")) {
     return NextResponse.redirect(new URL("/tickets", request.url));
   }
 
@@ -17,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tickets/:path*", "/login"],
+  matcher: ["/tickets/:path*", "/login", "/register"],
 };

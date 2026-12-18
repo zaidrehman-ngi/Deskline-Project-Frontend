@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { submitLogin } from "@/actions/auth";
 
@@ -52,6 +53,12 @@ export default function LoginForm() {
       >
         {isPending ? "Logging in..." : "Log in"}
       </button>
+      <p className="text-center text-sm text-gray-600">
+        No account yet?{" "}
+        <Link href="/register" className="text-blue-600 hover:underline">
+          Create one
+        </Link>
+      </p>
     </form>
   );
 }
