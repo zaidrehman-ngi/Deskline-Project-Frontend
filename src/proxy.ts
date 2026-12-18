@@ -1,12 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { TOKEN_COOKIE } from "@/lib/auth-cookie";
 
+function isExpired(token: string) {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { exp } = JSON.parse(atob(payload));
+    return typeof exp !== "number" || exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 export function proxy(request: NextRequest) {
-  const hasToken = request.cookies.has(TOKEN_COOKIE);
+  const token = request.cookies.get(TOKEN_COOKIE)?.value;
+  const hasToken = token ? !isExpired(token) : false;
   const { pathname } = request.nextUrl;
 
   if (!hasToken && pathname.startsWith("/tickets")) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    if (token) {
+      response.cookies.delete(TOKEN_COOKIE);
+    }
+    return response;
   }
 
   if (hasToken && (pathname === "/login" || pathname === "/register")) {
