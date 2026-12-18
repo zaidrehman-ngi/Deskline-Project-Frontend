@@ -80,7 +80,7 @@ export async function submitTicketEdit(
 ): Promise<TicketFormState> {
   const values = readTicketForm(formData);
   const { priority, ...rest } = values;
-  const canChangePriority = getCurrentUser()?.role !== "REQUESTER";
+  const canChangePriority = (await getCurrentUser())?.role !== "REQUESTER";
 
   try {
     await updateTicket(

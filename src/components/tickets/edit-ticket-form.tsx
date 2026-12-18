@@ -14,7 +14,7 @@ export default async function EditTicketForm({ params }: EditTicketFormProps) {
     getTicket(id),
     getCategories(),
   ]);
-  const canChangePriority = getCurrentUser()?.role !== "REQUESTER";
+  const canChangePriority = (await getCurrentUser())?.role !== "REQUESTER";
 
   return (
     <TicketForm

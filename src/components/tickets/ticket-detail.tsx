@@ -17,7 +17,7 @@ type TicketDetailProps = {
 export default async function TicketDetail({ params }: TicketDetailProps) {
   const { id } = await params;
   const ticket = await getTicket(id);
-  const user = getCurrentUser();
+  const user = await getCurrentUser();
   const canManage = user?.role === "AGENT" || user?.role === "ADMIN";
   const canClose =
     user?.role === "REQUESTER" &&

@@ -7,6 +7,27 @@ export type CurrentUser = {
   role: Role;
 };
 
+export type LoginInput = {
+  email: string;
+  password: string;
+};
+
+export type RegisterInput = {
+  name: string;
+  email: string;
+  password: string;
+};
+
+export type LoginResponse = {
+  accessToken: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: Role;
+  };
+};
+
 export type Agent = {
   id: string;
   name: string;

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import HeaderNav from "./header-nav";
 
 export default function Header() {
   return (
@@ -7,9 +9,9 @@ export default function Header() {
         <Link href="/" className="text-lg font-semibold">
           Deskline
         </Link>
-        <Link href="/tickets" className="text-gray-600 hover:text-black">
-          Tickets
-        </Link>
+        <Suspense fallback={null}>
+          <HeaderNav />
+        </Suspense>
       </nav>
     </header>
   );

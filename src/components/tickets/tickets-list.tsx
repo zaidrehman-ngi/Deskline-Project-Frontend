@@ -15,7 +15,7 @@ type TicketsListProps = {
 
 export default async function TicketsList({ searchParams }: TicketsListProps) {
   const filters = parseTicketFilters(await searchParams);
-  const user = getCurrentUser();
+  const user = await getCurrentUser();
   const canFilterByAssignee = user?.role === "AGENT" || user?.role === "ADMIN";
 
   const [{ data: tickets, meta }, categories, agents] = await Promise.all([
