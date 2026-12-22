@@ -25,6 +25,7 @@ Where each page gets its data, and whether it renders on the server or in the br
 | `/tickets/[id]` | Server. Static shell with the back link, ticket streamed in, comments streamed in after it. The comment form, the agent controls and the close button run in the browser. | `TicketDetail` awaits `params` and calls `getTicket(id)` inside `<Suspense>`. `TicketComments` calls `getComments(id)` inside its own `<Suspense>`. | Reading the ticket and comments needs no browser code. Only the parts the user types into or clicks are Client Components. |
 | `/tickets/new` | Server. Static shell with the heading, form streamed in. The form runs in the browser. | `NewTicketForm` calls `getCategories()` inside `<Suspense>` | The category list comes from the server. The form is a Client Component because it shows pending state and field errors. |
 | `/tickets/[id]/edit` | Server. Static shell with the heading, form streamed in. The form runs in the browser. | `EditTicketForm` awaits `params`, then calls `getTicket(id)` and `getCategories()` in parallel, inside `<Suspense>` | The saved values and categories come from the server and fill the same form used for creating. |
+| `/assistant` | Server, static shell with the heading. The chat runs in the browser. | None on load. Each question goes through the `ask` Server Action, which calls `askAssistant()` on the server. | The chat keeps the messages in `useState` and reacts to typing, so it is a Client Component. The answer comes from the backend, which calls Gemini, so the API key never reaches the Next.js app or the browser. |
 
 The header in `src/app/layout.tsx` is a Server Component. The logo is in the static shell. `HeaderNav` reads the user from the cookie inside `<Suspense>`, because the links depend on who is logged in.
 
@@ -64,6 +65,14 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 - Error: `SectionErrorBoundary` wraps each part of a page that fetches (the ticket list, the ticket detail, the comments, and both forms). If one part fails, only that part shows an error with a "Try again" button, and the rest of the page stays. `src/app/error.tsx` catches anything else and keeps the header.
 - Not found: `notFound()` is not treated as an error, so a missing ticket still shows the not-found page.
 
+## Assistant chat
+
+- `AssistantChat` keeps the conversation in `useState`. The messages live only in the browser tab and are gone after a refresh.
+- Sending a question calls the `ask` Server Action inside `useTransition`. While it waits, a "Thinking..." bubble shows and the Send button is disabled, so the same question cannot be sent twice.
+- `ask` trims the question and checks it is not empty and not over 500 characters, the same limit as the backend. It returns either `{ answer }` or `{ error }`, so the chat never has to catch an exception.
+- When the backend refuses or fails, the chat shows its message in a red bubble and puts the question back in the input. When the backend cannot be reached at all, it shows "The assistant could not be reached. Please try again."
+- The chat scrolls to the newest message after each one is added.
+
 ## Login and tokens
 
 - The backend's login answers with a token in the JSON body. `submitLogin` saves it in the `deskline_token` cookie on the Next.js server and redirects to `/tickets`.
@@ -74,9 +83,9 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 
 ## Protected routes and roles
 
-- `src/proxy.ts` runs before every `/tickets` page, `/login` and `/register`. With no token, or an expired one, it deletes the cookie and redirects `/tickets` pages to `/login`. With a valid token it redirects `/login` and `/register` to `/tickets`.
+- `src/proxy.ts` runs before every `/tickets` page, `/assistant`, `/login` and `/register`. With no token, or an expired one, it deletes the cookie and redirects `/tickets` pages and `/assistant` to `/login`. With a valid token it redirects `/login` and `/register` to `/tickets`.
 - The proxy only reads the token's expiry time. It does not check the signature, so it is a convenience, not security. The backend's JWT guard checks every request.
-- The header shows "Log in" and "Register" when nobody is logged in. Requesters see "My tickets", agents and admins see "All tickets", and everyone logged in sees "New ticket", their role and "Log out".
+- The header shows "Log in" and "Register" when nobody is logged in. Requesters see "My tickets", agents and admins see "All tickets", and everyone logged in sees "New ticket", "Assistant", their role and "Log out".
 - Hiding something in the interface is never the only guard. These were checked against the API with each role's token, and the backend refuses all of them:
 
 | Hidden in the interface | Tried directly against the API | Answer |
@@ -87,3 +96,4 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 | Other people's tickets, for requesters | `GET`, `PATCH`, or `POST` a comment on another user's ticket as a requester | 404 |
 | Delete, category and user management | `DELETE /tickets/:id`, `POST /categories`, `GET /users` as a requester or agent | 403 |
 | Assigning to someone else | `PATCH` assignee to another agent as an agent | 403 |
+| Assistant page without logging in | `POST /assistant/ask` with no token | 401 |
