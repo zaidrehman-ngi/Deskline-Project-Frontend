@@ -16,7 +16,10 @@ export function proxy(request: NextRequest) {
   const hasToken = token ? !isExpired(token) : false;
   const { pathname } = request.nextUrl;
 
-  if (!hasToken && pathname.startsWith("/tickets")) {
+  const isProtected =
+    pathname.startsWith("/tickets") || pathname.startsWith("/assistant");
+
+  if (!hasToken && isProtected) {
     const response = NextResponse.redirect(new URL("/login", request.url));
     if (token) {
       response.cookies.delete(TOKEN_COOKIE);
@@ -32,5 +35,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tickets/:path*", "/login", "/register"],
+  matcher: ["/tickets/:path*", "/assistant", "/login", "/register"],
 };

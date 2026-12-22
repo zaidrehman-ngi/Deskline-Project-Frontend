@@ -31,6 +31,9 @@ export default async function HeaderNav() {
       <Link href="/tickets/new" className={linkClass}>
         New ticket
       </Link>
+      <Link href="/assistant" className={linkClass}>
+        Assistant
+      </Link>
       <div className="ml-auto flex items-center gap-4">
         <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-700">
           {formatLabel(user.role)}
