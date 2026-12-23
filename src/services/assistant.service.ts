@@ -7,3 +7,10 @@ export async function askAssistant(question: string) {
   );
   return data.answer;
 }
+
+export async function draftTicketReply(ticketId: string) {
+  const { data } = await apiClient.post<{ draft: string }>(
+    `/assistant/tickets/${ticketId}/draft-reply`,
+  );
+  return data.draft;
+}
