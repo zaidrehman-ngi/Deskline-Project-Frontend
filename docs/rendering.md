@@ -44,6 +44,7 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 
 - `getTicket()` calls `notFound()` when the id is not a UUID or the backend answers 404. The backend also answers 404 when a requester opens someone else's ticket, so the page does not reveal that the ticket exists. `src/app/tickets/[id]/not-found.tsx` shows the message.
 - Comments are listed oldest first. `CommentForm` is a Client Component that calls the `addComment` Server Action through `useActionState`. The action checks for an empty or too long comment before calling the backend, and shows the backend's message if it refuses. The typed text is kept on error and cleared on success.
+- Agents and admins also see a "Draft reply" button in the comment form. `TicketComments` reads the role on the server and passes `canDraft` to the form. The button calls the `draftReply` Server Action inside `useTransition`, and the backend reads the ticket and its comments and returns a suggested reply. The draft is placed in the textarea and is never posted by itself: the agent edits it and clicks "Add comment". If the textarea already has text, the form asks before replacing it. While the draft is loading, the textarea and both buttons are disabled.
 - `TicketControls` is shown only to agents and admins. Status and priority save as soon as they change. The assignee button follows the backend rule that agents can only assign tickets to themselves: "Assign to me" when nobody has it, "Take over" when someone else has it, and "Unassign" when it is assigned to the current user. On an error the controls show the message and go back to the saved values.
 - The controls use `key={ticket.updatedAt}`, so after a save they start again from the values the server sent back.
 - Requesters see a "Close ticket" button on their own tickets that are not closed yet. It asks for confirmation, then calls the same `changeTicket` Server Action with `status: "CLOSED"`, which is the only status change the backend allows a requester.
@@ -72,6 +73,7 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 - `ask` trims the question and checks it is not empty and not over 500 characters, the same limit as the backend. It returns either `{ answer }` or `{ error }`, so the chat never has to catch an exception.
 - When the backend refuses or fails, the chat shows its message in a red bubble and puts the question back in the input. When the backend cannot be reached at all, it shows "The assistant could not be reached. Please try again."
 - The chat scrolls to the newest message after each one is added.
+- The chat sends only the question. The backend loads the signed-in user's own tickets from the token and passes them to the model, so the browser cannot choose whose tickets are used.
 
 ## Login and tokens
 
@@ -97,3 +99,4 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 | Delete, category and user management | `DELETE /tickets/:id`, `POST /categories`, `GET /users` as a requester or agent | 403 |
 | Assigning to someone else | `PATCH` assignee to another agent as an agent | 403 |
 | Assistant page without logging in | `POST /assistant/ask` with no token | 401 |
+| "Draft reply" button, for requesters | `POST /assistant/tickets/:id/draft-reply` as a requester | 403 |
