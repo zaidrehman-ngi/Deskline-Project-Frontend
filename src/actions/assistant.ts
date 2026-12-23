@@ -1,9 +1,10 @@
 "use server";
 
 import { ApiError } from "@/lib/api-client";
-import { askAssistant } from "@/services/assistant.service";
+import { askAssistant, draftTicketReply } from "@/services/assistant.service";
 
 export type AskResult = { answer: string } | { error: string };
+export type DraftResult = { draft: string } | { error: string };
 
 const MAX_QUESTION_LENGTH = 500;
 
@@ -22,6 +23,17 @@ export async function ask(question: string): Promise<AskResult> {
 
   try {
     return { answer: await askAssistant(text) };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { error: error.message };
+    }
+    return { error: "The assistant could not be reached. Please try again." };
+  }
+}
+
+export async function draftReply(ticketId: string): Promise<DraftResult> {
+  try {
+    return { draft: await draftTicketReply(ticketId) };
   } catch (error) {
     if (error instanceof ApiError) {
       return { error: error.message };
