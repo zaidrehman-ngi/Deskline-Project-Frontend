@@ -51,7 +51,7 @@ export default function CommentForm({ ticketId, canDraft }: CommentFormProps) {
   const error = draftError || state.error;
 
   return (
-    <form action={formAction} className="space-y-2">
+    <form action={formAction} className="card space-y-3 p-4">
       <label htmlFor="comment-body" className="block text-sm font-medium">
         Add a comment
       </label>
@@ -60,10 +60,11 @@ export default function CommentForm({ ticketId, canDraft }: CommentFormProps) {
         name="body"
         value={body}
         onChange={(event) => setBody(event.target.value)}
-        rows={3}
+        rows={4}
+        placeholder="Write a reply..."
         maxLength={MAX_LENGTH}
         disabled={isDrafting}
-        className="w-full rounded border bg-white px-3 py-2 text-sm disabled:bg-gray-100"
+        className="field"
       />
       {error && (
         <p role="alert" className="text-sm text-red-600">
@@ -80,7 +81,7 @@ export default function CommentForm({ ticketId, canDraft }: CommentFormProps) {
               type="button"
               onClick={handleDraft}
               disabled={isDrafting || isPending}
-              className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+              className="btn-secondary"
             >
               {isDrafting ? "Drafting..." : "Draft reply"}
             </button>
@@ -88,7 +89,7 @@ export default function CommentForm({ ticketId, canDraft }: CommentFormProps) {
           <button
             type="submit"
             disabled={isPending || isDrafting}
-            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            className="btn-primary"
           >
             {isPending ? "Adding..." : "Add comment"}
           </button>

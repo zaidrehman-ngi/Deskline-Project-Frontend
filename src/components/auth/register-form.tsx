@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { submitRegister, type RegisterFormField } from "@/actions/auth";
 
-const inputClass = "w-full rounded border bg-white px-3 py-2 text-sm";
+const inputClass = "field";
 
 export default function RegisterForm() {
   const [state, formAction, isPending] = useActionState(submitRegister, {
@@ -34,7 +34,7 @@ export default function RegisterForm() {
       className="space-y-4"
     >
       {state.error && (
-        <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {state.error}
         </p>
       )}
@@ -93,13 +93,13 @@ export default function RegisterForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+        className="btn-primary w-full"
       >
         {isPending ? "Creating account..." : "Create account"}
       </button>
       <p className="text-center text-sm text-gray-600">
         Already have an account?{" "}
-        <Link href="/login" className="text-blue-600 hover:underline">
+        <Link href="/login" className="link">
           Log in
         </Link>
       </p>

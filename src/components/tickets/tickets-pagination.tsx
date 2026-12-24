@@ -7,8 +7,9 @@ type TicketsPaginationProps = {
   meta: Paginated<Ticket>["meta"];
 };
 
-const linkClass = "rounded border bg-white px-3 py-1 hover:bg-gray-100";
-const disabledClass = "rounded border px-3 py-1 text-gray-300";
+const linkClass = "btn-secondary px-3 py-1.5";
+const disabledClass =
+  "btn cursor-not-allowed border border-gray-200 px-3 py-1.5 text-gray-300";
 
 export default function TicketsPagination({
   filters,

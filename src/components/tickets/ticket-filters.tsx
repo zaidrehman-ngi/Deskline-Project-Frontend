@@ -31,7 +31,7 @@ type TicketFiltersProps = {
   filters: Filters;
 };
 
-const selectClass = "rounded border bg-white px-3 py-2 text-sm";
+const selectClass = "field w-auto";
 
 export default function TicketFilters({
   categories,
@@ -70,20 +70,17 @@ export default function TicketFilters({
   const sortValue = `${filters.sortBy ?? "createdAt"}:${filters.order ?? "desc"}`;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <form onSubmit={handleSearch} className="flex gap-2">
+    <div className="card flex flex-wrap items-center gap-3 p-4">
+      <form onSubmit={handleSearch} className="flex w-full gap-2">
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search title or description"
           maxLength={100}
-          className="w-64 rounded border bg-white px-3 py-2 text-sm"
+          className="field flex-1"
         />
-        <button
-          type="submit"
-          className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-        >
+        <button type="submit" className="btn-primary">
           Search
         </button>
       </form>
@@ -174,7 +171,7 @@ export default function TicketFilters({
       <button
         type="button"
         onClick={clearFilters}
-        className="text-sm text-gray-600 hover:text-black"
+        className="btn px-2 text-gray-600 hover:text-gray-900"
       >
         Clear
       </button>

@@ -7,7 +7,9 @@ type CloseTicketButtonProps = {
   ticketId: string;
 };
 
-export default function CloseTicketButton({ ticketId }: CloseTicketButtonProps) {
+export default function CloseTicketButton({
+  ticketId,
+}: CloseTicketButtonProps) {
   const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
 
@@ -26,7 +28,7 @@ export default function CloseTicketButton({ ticketId }: CloseTicketButtonProps) 
   }
 
   return (
-    <section className="flex flex-wrap items-center gap-3 rounded border bg-white p-4">
+    <section className="card flex flex-wrap items-center gap-3 p-5">
       <p className="flex-1 text-sm text-gray-600">
         Is your issue sorted? You can close this ticket.
       </p>
@@ -34,7 +36,7 @@ export default function CloseTicketButton({ ticketId }: CloseTicketButtonProps) 
         type="button"
         onClick={handleClose}
         disabled={isPending}
-        className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50"
+        className="btn-danger"
       >
         {isPending ? "Closing..." : "Close ticket"}
       </button>

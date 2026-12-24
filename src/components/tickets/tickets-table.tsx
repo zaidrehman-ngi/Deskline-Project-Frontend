@@ -17,12 +17,12 @@ type TicketsTableProps = {
 
 export default function TicketsTable({ tickets }: TicketsTableProps) {
   return (
-    <div className="overflow-x-auto rounded border bg-white">
+    <div className="card overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b bg-gray-100 text-gray-600">
+        <thead className="border-b bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
           <tr>
             {columns.map((column) => (
-              <th key={column} className="px-4 py-2">
+              <th key={column} className="px-4 py-3 font-medium">
                 {column}
               </th>
             ))}

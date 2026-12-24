@@ -16,8 +16,7 @@ type TicketControlsProps = {
   currentUserId: string;
 };
 
-const selectClass =
-  "rounded border bg-white px-3 py-2 text-sm disabled:opacity-50";
+const selectClass = "field";
 
 export default function TicketControls({
   ticket,
@@ -58,11 +57,11 @@ export default function TicketControls({
   }
 
   return (
-    <section className="space-y-3 rounded border bg-white p-4">
+    <section className="card space-y-4 p-5">
       <h2 className="font-semibold">Manage ticket</h2>
 
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="space-y-1 text-sm">
+      <div className="space-y-4">
+        <label className="block space-y-1 text-sm">
           <span className="block text-gray-500">Status</span>
           <select
             value={status}
@@ -80,7 +79,7 @@ export default function TicketControls({
           </select>
         </label>
 
-        <label className="space-y-1 text-sm">
+        <label className="block space-y-1 text-sm">
           <span className="block text-gray-500">Priority</span>
           <select
             value={priority}
@@ -100,14 +99,14 @@ export default function TicketControls({
 
         <div className="space-y-1 text-sm">
           <span className="block text-gray-500">Assignee</span>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <span className="font-medium">{assigneeLabel}</span>
             {assignedToMe ? (
               <button
                 type="button"
                 disabled={isPending}
                 onClick={() => save({ assigneeId: null })}
-                className="rounded border bg-white px-3 py-2 hover:bg-gray-100 disabled:opacity-50"
+                className="btn-secondary"
               >
                 Unassign
               </button>
@@ -116,7 +115,7 @@ export default function TicketControls({
                 type="button"
                 disabled={isPending}
                 onClick={() => save({ assigneeId: currentUserId })}
-                className="rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="btn-primary"
               >
                 {ticket.assignee ? "Take over" : "Assign to me"}
               </button>

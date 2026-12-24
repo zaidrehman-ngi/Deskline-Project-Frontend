@@ -1,10 +1,10 @@
+import AuthCard from "@/components/auth/auth-card";
 import LoginForm from "@/components/auth/login-form";
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-semibold">Log in</h1>
+    <AuthCard title="Log in" description="Welcome back to Deskline.">
       <LoginForm />
-    </div>
+    </AuthCard>
   );
 }

@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { logout } from "@/actions/auth";
 import { getCurrentUser } from "@/lib/session";
-import { formatLabel } from "@/utils/format-label";
-
-const linkClass = "text-gray-600 hover:text-black";
+import NavLink from "./nav-link";
+import { RoleBadge } from "./ui/badge";
 
 export default async function HeaderNav() {
   const user = await getCurrentUser();
 
   if (!user) {
     return (
-      <div className="ml-auto flex items-center gap-6">
-        <Link href="/login" className={linkClass}>
-          Log in
-        </Link>
-        <Link href="/register" className={linkClass}>
+      <div className="ml-auto flex items-center gap-2">
+        <NavLink href="/login">Log in</NavLink>
+        <Link href="/register" className="btn-primary">
           Register
         </Link>
       </div>
@@ -25,21 +22,17 @@ export default async function HeaderNav() {
 
   return (
     <>
-      <Link href="/tickets" className={linkClass}>
-        {ticketsLabel}
-      </Link>
-      <Link href="/tickets/new" className={linkClass}>
-        New ticket
-      </Link>
-      <Link href="/assistant" className={linkClass}>
-        Assistant
-      </Link>
-      <div className="ml-auto flex items-center gap-4">
-        <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-700">
-          {formatLabel(user.role)}
-        </span>
+      <div className="flex items-center gap-1">
+        <NavLink href="/tickets" exclude="/tickets/new">
+          {ticketsLabel}
+        </NavLink>
+        <NavLink href="/tickets/new">New ticket</NavLink>
+        <NavLink href="/assistant">Assistant</NavLink>
+      </div>
+      <div className="ml-auto flex items-center gap-3">
+        <RoleBadge role={user.role} />
         <form action={logout}>
-          <button type="submit" className={linkClass}>
+          <button type="submit" className="btn-secondary px-3 py-1.5">
             Log out
           </button>
         </form>
