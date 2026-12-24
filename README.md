@@ -4,6 +4,15 @@ The frontend for Deskline, an internal IT support desk. People raise tickets, ag
 
 Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS. It talks to the Deskline API, which is a separate repository: [Deskline-Project-Backend](https://github.com/zaidrehman-ngi/Deskline-Project-Backend).
 
+## Live
+
+| What | URL |
+|---|---|
+| Web app | https://deskline-project-frontend.vercel.app |
+| API | https://deskline-project-backend.vercel.app |
+
+Log in with any seeded user from the [backend README](https://github.com/zaidrehman-ngi/Deskline-Project-Backend#sample-users), for example `usman@deskline.test` (requester) or `bilal@deskline.test` (agent), with the password `Password123!`.
+
 ## What you need
 
 - Node.js 20.19 or newer (22 or 24 recommended)
@@ -48,6 +57,21 @@ Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS. It ta
 | `npm run dev` | Start the development server on port 3000 |
 | `npm run build` then `npm start` | Build for production and run the built app |
 | `npm run lint` | Check the code with ESLint |
+
+## Deploy
+
+The live app runs on Vercel. Deploy the API first by following the [backend deploy steps](https://github.com/zaidrehman-ngi/Deskline-Project-Backend#deploy), because the app needs its URL.
+
+1. Import this repository on [Vercel](https://vercel.com). It detects Next.js, so the build settings can stay as they are.
+2. In the project settings, add one environment variable:
+
+   | Name | Value |
+   |---|---|
+   | `API_URL` | the deployed API address, for example `https://deskline-project-backend.vercel.app`, with no slash at the end |
+
+3. Deploy, open the new URL and log in. Vercel deploys again on every push to `main`. After changing `API_URL`, redeploy so it takes effect.
+
+The browser only talks to this app. The app's server calls the API, so the API needs no CORS setup.
 
 ## Pages
 
