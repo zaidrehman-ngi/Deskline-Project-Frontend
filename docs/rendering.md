@@ -27,7 +27,7 @@ Where each page gets its data, and whether it renders on the server or in the br
 | `/tickets/[id]/edit` | Server. Static shell with the heading, form streamed in. The form runs in the browser. | `EditTicketForm` awaits `params`, then calls `getTicket(id)` and `getCategories()` in parallel, inside `<Suspense>` | The saved values and categories come from the server and fill the same form used for creating. |
 | `/assistant` | Server, static shell with the heading. The chat runs in the browser. | None on load. Each question goes through the `ask` Server Action, which calls `askAssistant()` on the server. | The chat keeps the messages in `useState` and reacts to typing, so it is a Client Component. The answer comes from the backend, which calls Gemini, so the API key never reaches the Next.js app or the browser. |
 
-The header in `src/app/layout.tsx` is a Server Component. The logo is in the static shell. `HeaderNav` reads the user from the cookie inside `<Suspense>`, because the links depend on who is logged in.
+The header in `src/app/layout.tsx` is a Server Component. The logo is in the static shell. `HeaderNav` reads the user from the cookie inside `<Suspense>`, because the links depend on who is logged in. Each link is a small `NavLink` Client Component, because it needs `usePathname()` to highlight the current page.
 
 ## Ticket list filters
 

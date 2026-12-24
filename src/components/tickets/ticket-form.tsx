@@ -19,7 +19,7 @@ type TicketFormProps = {
   showPriority?: boolean;
 };
 
-const inputClass = "w-full rounded border bg-white px-3 py-2 text-sm";
+const inputClass = "field";
 
 export default function TicketForm({
   action,
@@ -55,10 +55,10 @@ export default function TicketForm({
     <form
       key={JSON.stringify(values)}
       action={formAction}
-      className="space-y-4 rounded border bg-white p-6"
+      className="card space-y-5 p-6"
     >
       {state.error && (
-        <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {state.error}
         </p>
       )}
@@ -100,7 +100,10 @@ export default function TicketForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="categoryId" className="mb-1 block text-sm font-medium">
+          <label
+            htmlFor="categoryId"
+            className="mb-1 block text-sm font-medium"
+          >
             Category
           </label>
           <select
@@ -155,11 +158,14 @@ export default function TicketForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+          className="btn-primary"
         >
           {isPending ? "Saving..." : submitLabel}
         </button>
-        <Link href={cancelHref} className="text-sm text-gray-600 hover:text-black">
+        <Link
+          href={cancelHref}
+          className="btn-secondary"
+        >
           Cancel
         </Link>
       </div>

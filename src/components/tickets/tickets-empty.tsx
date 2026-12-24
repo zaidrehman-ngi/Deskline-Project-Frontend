@@ -13,11 +13,11 @@ export default function TicketsEmpty({
 }: TicketsEmptyProps) {
   if (totalPages > 0) {
     return (
-      <div className="rounded border bg-white p-8 text-center">
+      <div className="card p-10 text-center">
         <p className="text-gray-600">This page has no tickets.</p>
         <Link
           href={buildTicketsUrl({ ...filters, page: undefined })}
-          className="mt-2 inline-block text-sm text-blue-600 hover:underline"
+          className="btn-secondary mt-4"
         >
           Go to the first page
         </Link>
@@ -27,12 +27,9 @@ export default function TicketsEmpty({
 
   if (hasActiveFilters(filters)) {
     return (
-      <div className="rounded border bg-white p-8 text-center">
+      <div className="card p-10 text-center">
         <p className="text-gray-600">No tickets match these filters.</p>
-        <Link
-          href="/tickets"
-          className="mt-2 inline-block text-sm text-blue-600 hover:underline"
-        >
+        <Link href="/tickets" className="btn-secondary mt-4">
           Clear filters
         </Link>
       </div>
@@ -40,8 +37,14 @@ export default function TicketsEmpty({
   }
 
   return (
-    <div className="rounded border bg-white p-8 text-center">
-      <p className="text-gray-600">No tickets yet.</p>
+    <div className="card p-10 text-center">
+      <p className="font-medium text-gray-900">No tickets yet.</p>
+      <p className="mt-1 text-sm text-gray-500">
+        Tickets you raise will show up here.
+      </p>
+      <Link href="/tickets/new" className="btn-primary mt-4">
+        Raise a ticket
+      </Link>
     </div>
   );
 }

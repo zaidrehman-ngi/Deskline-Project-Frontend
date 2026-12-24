@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { submitLogin } from "@/actions/auth";
 
-const inputClass = "w-full rounded border bg-white px-3 py-2 text-sm";
+const inputClass = "field";
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(submitLogin, {
@@ -49,13 +49,13 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+        className="btn-primary w-full"
       >
         {isPending ? "Logging in..." : "Log in"}
       </button>
       <p className="text-center text-sm text-gray-600">
         No account yet?{" "}
-        <Link href="/register" className="text-blue-600 hover:underline">
+        <Link href="/register" className="link">
           Create one
         </Link>
       </p>

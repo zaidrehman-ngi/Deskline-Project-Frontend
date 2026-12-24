@@ -41,7 +41,12 @@ export default async function TicketsList({ searchParams }: TicketsListProps) {
       ) : (
         <>
           <p className="text-sm text-gray-500">
-            Showing {from}-{to} of {meta.total}
+            Showing{" "}
+            <span className="font-medium text-gray-900">
+              {from}-{to}
+            </span>{" "}
+            of <span className="font-medium text-gray-900">{meta.total}</span>{" "}
+            tickets
           </p>
           <TicketsTable tickets={tickets} />
           <TicketsPagination filters={filters} meta={meta} />
