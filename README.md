@@ -11,7 +11,7 @@ Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS. It ta
 | Web app | https://deskline-project-frontend.vercel.app |
 | API | https://deskline-project-backend.vercel.app |
 
-Log in with any seeded user from the [backend README](https://github.com/zaidrehman-ngi/Deskline-Project-Backend#sample-users), for example `usman@deskline.test` (requester) or `bilal@deskline.test` (agent), with the password `Password123!`.
+Log in with any seeded user from the [backend README](https://github.com/zaidrehman-ngi/Deskline-Project-Backend#sample-users), for example `usman@deskline.test` (requester), `bilal@deskline.test` (agent) or `sara@deskline.test` (admin), with the password `Password123!`.
 
 ## What you need
 
@@ -84,6 +84,8 @@ The browser only talks to this app. The app's server calls the API, so the API n
 | `/tickets/[id]` | Ticket details and comments. Agents and admins can change status, priority and assignee, and draft a reply with the assistant | Logged in |
 | `/tickets/[id]/edit` | Edit a ticket | Logged in |
 | `/assistant` | Chat with the assistant about your own tickets | Logged in |
+| `/admin/categories` | Add, rename and delete categories | Admins |
+| `/admin/users` | List users and change their role | Admins |
 
 ## How it works
 
@@ -98,7 +100,7 @@ The browser only talks to this app. The app's server calls the API, so the API n
 ```
 src/
   app/          pages and layouts (App Router)
-  components/   UI, grouped by feature: tickets, comments, assistant, auth, ui
+  components/   UI, grouped by feature: tickets, comments, assistant, auth, admin, ui
   actions/      Server Actions for forms and buttons
   services/     API calls, one file per resource
   lib/          API client, session and cookie helpers, shared types
