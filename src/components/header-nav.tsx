@@ -28,6 +28,12 @@ export default async function HeaderNav() {
         </NavLink>
         <NavLink href="/tickets/new">New ticket</NavLink>
         <NavLink href="/assistant">Assistant</NavLink>
+        {user.role === "ADMIN" && (
+          <>
+            <NavLink href="/admin/categories">Categories</NavLink>
+            <NavLink href="/admin/users">Users</NavLink>
+          </>
+        )}
       </div>
       <div className="ml-auto flex items-center gap-3">
         <RoleBadge role={user.role} />

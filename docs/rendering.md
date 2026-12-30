@@ -26,6 +26,8 @@ Where each page gets its data, and whether it renders on the server or in the br
 | `/tickets/new` | Server. Static shell with the heading, form streamed in. The form runs in the browser. | `NewTicketForm` calls `getCategories()` inside `<Suspense>` | The category list comes from the server. The form is a Client Component because it shows pending state and field errors. |
 | `/tickets/[id]/edit` | Server. Static shell with the heading, form streamed in. The form runs in the browser. | `EditTicketForm` awaits `params`, then calls `getTicket(id)` and `getCategories()` in parallel, inside `<Suspense>` | The saved values and categories come from the server and fill the same form used for creating. |
 | `/assistant` | Server, static shell with the heading. The chat runs in the browser. | None on load. Each question goes through the `ask` Server Action, which calls `askAssistant()` on the server. | The chat keeps the messages in `useState` and reacts to typing, so it is a Client Component. The answer comes from the backend, which calls Gemini, so the API key never reaches the Next.js app or the browser. |
+| `/admin/categories` | Server. Static shell with the heading, list streamed in. The add form and each row's rename and delete buttons run in the browser. | `CategoriesList` checks the role, then calls `getCategories()` inside `<Suspense>` | The list is read on the server. Only the parts the admin types into or clicks are Client Components. |
+| `/admin/users` | Server. Static shell with the heading, table streamed in. Each role dropdown runs in the browser. | `UsersList` checks the role, then calls `getUsers()` inside `<Suspense>` | The table is read on the server. The dropdown is a Client Component because it saves on change and shows errors. |
 
 The header in `src/app/layout.tsx` is a Server Component. The logo is in the static shell. `HeaderNav` reads the user from the cookie inside `<Suspense>`, because the links depend on who is logged in. Each link is a small `NavLink` Client Component, because it needs `usePathname()` to highlight the current page.
 
@@ -59,11 +61,18 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 - Requesters cannot change priority, and the backend refuses any request from a requester that includes it. The edit form hides the priority field for requesters, and `submitTicketEdit` checks the role on the server and leaves priority out.
 - After a successful save the action redirects to the ticket's detail page.
 
+## Admin pages
+
+- Only admins see the "Categories" and "Users" links. `CategoriesList` and `UsersList` read the role on the server and call `notFound()` for anyone else, so an agent or requester who types the URL sees `src/app/admin/not-found.tsx`. The backend refuses these routes for non-admins with 403 anyway.
+- Categories: `AddCategoryForm` calls the `addCategory` Server Action. Each `CategoryRow` can switch to an input to rename, or delete after a confirmation. The actions in `src/actions/categories.ts` check for an empty or too long name (50 characters, the same as the backend) before calling it, then show the backend's message if it refuses, such as a name that already exists or a category that tickets still use.
+- Users: `UserRoleSelect` calls the `changeUserRole` Server Action as soon as the role changes, and goes back to the saved role on an error. The admin's own row shows their role without a dropdown, so they cannot remove their own admin access by mistake.
+- The backend reads the user's role from the database on every request, so a new role applies to the API straight away. The header reads the role from the token, so the user sees their new menu after they log in again. The page says this above the table.
+
 ## Loading, empty and error states
 
 - Loading: every component that fetches sits inside `<Suspense>` with the `Loader`, and `src/app/loading.tsx` covers whole pages.
-- Empty: the ticket list shows one of three messages, and the comment thread shows "No comments yet."
-- Error: `SectionErrorBoundary` wraps each part of a page that fetches (the ticket list, the ticket detail, the comments, and both forms). If one part fails, only that part shows an error with a "Try again" button, and the rest of the page stays. `src/app/error.tsx` catches anything else and keeps the header.
+- Empty: the ticket list shows one of three messages, the comment thread shows "No comments yet.", and the admin pages show "No categories yet." or "No users yet."
+- Error: `SectionErrorBoundary` wraps each part of a page that fetches (the ticket list, the ticket detail, the comments, both forms, and both admin lists). If one part fails, only that part shows an error with a "Try again" button, and the rest of the page stays. `src/app/error.tsx` catches anything else and keeps the header.
 - Not found: `notFound()` is not treated as an error, so a missing ticket still shows the not-found page.
 
 ## Assistant chat
@@ -85,9 +94,9 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 
 ## Protected routes and roles
 
-- `src/proxy.ts` runs before every `/tickets` page, `/assistant`, `/login` and `/register`. With no token, or an expired one, it deletes the cookie and redirects `/tickets` pages and `/assistant` to `/login`. With a valid token it redirects `/login` and `/register` to `/tickets`.
+- `src/proxy.ts` runs before every `/tickets` page, `/assistant`, every `/admin` page, `/login` and `/register`. With no token, or an expired one, it deletes the cookie and redirects `/tickets` pages, `/assistant` and `/admin` pages to `/login`. With a valid token it redirects `/login` and `/register` to `/tickets`.
 - The proxy only reads the token's expiry time. It does not check the signature, so it is a convenience, not security. The backend's JWT guard checks every request.
-- The header shows "Log in" and "Register" when nobody is logged in. Requesters see "My tickets", agents and admins see "All tickets", and everyone logged in sees "New ticket", "Assistant", their role and "Log out".
+- The header shows "Log in" and "Register" when nobody is logged in. Requesters see "My tickets", agents and admins see "All tickets", and everyone logged in sees "New ticket", "Assistant", their role and "Log out". Admins also see "Categories" and "Users".
 - Hiding something in the interface is never the only guard. These were checked against the API with each role's token, and the backend refuses all of them:
 
 | Hidden in the interface | Tried directly against the API | Answer |
@@ -96,7 +105,7 @@ The header in `src/app/layout.tsx` is a Server Component. The logo is in the sta
 | Assignee filter, for requesters | `GET /users/agents` as a requester | 403 |
 | Agent controls, for requesters | `PATCH` status, priority or assignee on their own ticket as a requester | 403 |
 | Other people's tickets, for requesters | `GET`, `PATCH`, or `POST` a comment on another user's ticket as a requester | 404 |
-| Delete, category and user management | `DELETE /tickets/:id`, `POST /categories`, `GET /users` as a requester or agent | 403 |
+| Ticket delete, and the admin pages for requesters and agents | `DELETE /tickets/:id`, `POST /categories`, `GET /users`, `PATCH /users/:id/role` as a requester or agent | 403 |
 | Assigning to someone else | `PATCH` assignee to another agent as an agent | 403 |
 | Assistant page without logging in | `POST /assistant/ask` with no token | 401 |
 | "Draft reply" button, for requesters | `POST /assistant/tickets/:id/draft-reply` as a requester | 403 |

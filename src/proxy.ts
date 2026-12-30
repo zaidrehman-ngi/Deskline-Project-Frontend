@@ -17,7 +17,9 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isProtected =
-    pathname.startsWith("/tickets") || pathname.startsWith("/assistant");
+    pathname.startsWith("/tickets") ||
+    pathname.startsWith("/assistant") ||
+    pathname.startsWith("/admin");
 
   if (!hasToken && isProtected) {
     const response = NextResponse.redirect(new URL("/login", request.url));
@@ -35,5 +37,11 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tickets/:path*", "/assistant", "/login", "/register"],
+  matcher: [
+    "/tickets/:path*",
+    "/assistant",
+    "/admin/:path*",
+    "/login",
+    "/register",
+  ],
 };
